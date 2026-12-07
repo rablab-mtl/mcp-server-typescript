@@ -2,7 +2,7 @@
 
 > **This is the new v3 MCP server.** The previous v2+ MCP server is **deprecated** and lives at [dataforseo/mcp-server-typescript-deprecated](https://github.com/dataforseo/mcp-server-typescript-deprecated).
 
-> **Rablab fork (v3, Google OAuth).** This repository is a fork of [dataforseo/mcp-server-typescript](https://github.com/dataforseo/mcp-server-typescript) with a **Google OAuth** gate added in front of the Cloudflare Worker for internal multi-user access. See [Rablab fork additions](#rablab-fork-additions). The v2 Rablab build is kept on branch `v2-legacy` and tag `v2.9.3-rablab`.
+> **Rablab fork (v3, Google OAuth).** This repository is a fork of [dataforseo/mcp-server-typescript](https://github.com/dataforseo/mcp-server-typescript) with a **Google OAuth** gate added in front of the Cloudflare Worker for internal multi-user access. See [Rablab fork additions](#rablab-fork-additions). The v2 Rablab build is kept on branch `v2-legacy` (commit `e738a28`).
 
 ## Rablab fork additions
 
@@ -21,7 +21,7 @@ Cloudflare Workers Builds is connected to this repository, Worker `mcp-server-ty
 - push to `master`: `npm run worker:build` then `npx wrangler deploy` (production);
 - push to any other branch: `npx wrangler versions upload` (a version is uploaded, not deployed).
 
-Rollback: Cloudflare dashboard, Worker `mcp-server-typescript`, **Deployments**, pick the previous version, **Rollback**. Then reset `master` to the matching commit (tag `v2.9.3-rablab` for v2) so the next build does not redeploy the broken version.
+Rollback: Cloudflare dashboard, Worker `mcp-server-typescript`, **Deployments**, pick the previous version, **Rollback**. Last v2 production version before the v3 switch: `0c793a10` (December 2026). Then point `master` back to a known good commit (branch `v2-legacy` for v2) so the next build does not redeploy the broken version.
 
 Secrets and variables (dashboard only, kept at deploy time with `keep_vars`): `DATAFORSEO_USERNAME`, `DATAFORSEO_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ALLOWED_EMAILS`, `ALLOWED_DOMAINS`. Google OAuth redirect URI: `https://<worker host>/callback`.
 
