@@ -1,25 +1,49 @@
 {
+  // Rablab fork of the DataForSEO MCP server (v3), deployed by Cloudflare
+  // Workers Builds from rablab-mtl/mcp-server-typescript.
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "dataforseo-mcp-worker",
-  "main": "build/worker/worker/index-worker.js",
+
+  // Same Worker name as the v2 deployment: same URL, same secrets, same
+  // OAuth KV, so MCP clients keep their tokens and no connector change is
+  // needed. Rollback = redeploy the previous version from the dashboard.
+  "name": "mcp-server-typescript",
+
+  // Google OAuth gate (Rablab) in front of the upstream v3 worker.
+  "main": "build/worker/worker/index-worker-oauth.js",
   "compatibility_date": "2025-11-13",
   "compatibility_flags": ["nodejs_compat"],
   "minify": true,
+
+  // ALLOWED_EMAILS, ALLOWED_DOMAINS, DATAFORSEO_USERNAME, DATAFORSEO_PASSWORD,
+  // GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set in the Cloudflare
+  // dashboard (Settings > Variables and Secrets) and kept at deploy time.
+  "keep_vars": true,
   "vars": {
+    // Upstream default, unused here: DataForSEO credentials come from the
+    // Worker secrets, the MCP client authenticates with Rablab Google OAuth.
     "AUTH_SERVER_URL": "https://data.dataforseo.com"
   },
+
+  // Keep the v2 Durable Object class name and migration tag so that no
+  // migration runs: this keeps one-click rollback to v2 possible.
   "durable_objects": {
     "bindings": [
       {
-        "class_name": "DataForSEOUniversalMcpAgent",
+        "class_name": "DataForSEOMcpAgent",
         "name": "MCP_OBJECT"
       }
     ]
   },
   "migrations": [
     {
-      "new_sqlite_classes": ["DataForSEOUniversalMcpAgent"],
+      "new_sqlite_classes": ["DataForSEOMcpAgent"],
       "tag": "v1"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "2efa2ad87fad44b6933a7d62076e0f7e"
     }
   ]
 }

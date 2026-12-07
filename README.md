@@ -2,6 +2,29 @@
 
 > **This is the new v3 MCP server.** The previous v2+ MCP server is **deprecated** and lives at [dataforseo/mcp-server-typescript-deprecated](https://github.com/dataforseo/mcp-server-typescript-deprecated).
 
+> **Rablab fork (v3, Google OAuth).** This repository is a fork of [dataforseo/mcp-server-typescript](https://github.com/dataforseo/mcp-server-typescript) with a **Google OAuth** gate added in front of the Cloudflare Worker for internal multi-user access. See [Rablab fork additions](#rablab-fork-additions). The v2 Rablab build is kept on branch `v2-legacy` and tag `v2.9.3-rablab`.
+
+## Rablab fork additions
+
+- **Google OAuth 2.0 sign-in** in front of `/mcp` and `/sse` (`src/worker/index-worker-oauth.ts`, `src/worker/google-handler.ts`), powered by [`@cloudflare/workers-oauth-provider`](https://github.com/cloudflare/workers-oauth-provider) pinned at `0.6.0` (same version as v2, so issued tokens stay valid across versions).
+- **Email and domain allowlist**: `ALLOWED_EMAILS` and `ALLOWED_DOMAINS`, set in the Cloudflare dashboard.
+- **DataForSEO credentials stay server-side**: the Rablab access token sent by the MCP client is stripped before the upstream handler, which then uses the `DATAFORSEO_USERNAME` / `DATAFORSEO_PASSWORD` Worker secrets. The upstream DataForSEO OAuth flow is not used.
+- **`load_async_ai_overview` on by default** for Google Organic SERP (`live/advanced` and `task_post`), in addition to the upstream defaults `resolve_poisoned_results` and `resolve_goto_urls`. Override per request by passing the field explicitly.
+- **Server instructions** adapted to the Rablab setup (`src/mcp/instructions.ts`).
+- **`@modelcontextprotocol/server` 2.3.1** added: required by `agents/mcp` to bundle the Worker (upstream 3.1.4 does not bundle without it).
+- **Durable Object kept under the v2 class name** `DataForSEOMcpAgent` (migration tag `v1` unchanged), so no migration runs on deploy.
+
+### Deployment and rollback
+
+Cloudflare Workers Builds is connected to this repository, Worker `mcp-server-typescript`:
+
+- push to `master`: `npm run worker:build` then `npx wrangler deploy` (production);
+- push to any other branch: `npx wrangler versions upload` (a version is uploaded, not deployed).
+
+Rollback: Cloudflare dashboard, Worker `mcp-server-typescript`, **Deployments**, pick the previous version, **Rollback**. Then reset `master` to the matching commit (tag `v2.9.3-rablab` for v2) so the next build does not redeploy the broken version.
+
+Secrets and variables (dashboard only, kept at deploy time with `keep_vars`): `DATAFORSEO_USERNAME`, `DATAFORSEO_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ALLOWED_EMAILS`, `ALLOWED_DOMAINS`. Google OAuth redirect URI: `https://<worker host>/callback`.
+
 MCP server and CLI for LLM agents to browse DataForSEO API documentation and make authenticated API requests. By default the binary starts an MCP server on stdio; CLI commands are an optional second mode.
 
 ## Quick Start

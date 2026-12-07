@@ -4,6 +4,7 @@ import type {
   ApiRequestMiddlewareResult,
 } from "./api-request-middleware.js";
 import { LiveEndpointApiRequestMiddleware } from "./live-endpoint-api-request-middleware.js";
+import { LoadAsyncAiOverviewApiRequestMiddleware } from "./load-async-ai-overview-api-request-middleware.js";
 import { ResolveGotoUrlsApiRequestMiddleware } from "./resolve-goto-urls-api-request-middleware.js";
 import { ResolvePoisonedResultsApiRequestMiddleware } from "./resolve-poisoned-results-api-request-middleware.js";
 
@@ -36,4 +37,6 @@ export const apiRequestMiddlewarePipeline = new ApiRequestMiddlewarePipeline([
   new LiveEndpointApiRequestMiddleware(),
   new ResolvePoisonedResultsApiRequestMiddleware(),
   new ResolveGotoUrlsApiRequestMiddleware(),
+  // Rablab addition
+  new LoadAsyncAiOverviewApiRequestMiddleware(),
 ]);
